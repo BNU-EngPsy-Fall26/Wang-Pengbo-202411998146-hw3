@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小刻的观察手册 · 工程心理学</title>
+  <link rel="stylesheet" href="dialogue.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="wordmark">
+        <span class="biscuit" aria-hidden="true"></span>
+        <div>
+          <h1>小刻的观察手册</h1>
+          <p>工程心理学学习搭档</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="quiet-button feedback" id="feedback-open" title="完成体验后填写 SUS 与信任评分">填写反馈</button>
+        <button type="button" class="quiet-button motion-toggle" id="motion-toggle" disabled>暂停小刻</button>
+        <button type="button" class="quiet-button reset" id="reset">新对话</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="desk">
+    <div class="poster-rail poster-rail-honey" aria-hidden="true">
+      <span class="poster-sticker poster-ghost poster-ghost-mushrooms"></span>
+      <span class="poster-sticker poster-waffle"></span>
+      <span class="poster-sticker poster-spiced"></span>
+      <span class="poster-sticker poster-mint"></span>
+    </div>
+
+    <section class="notebook" aria-label="与小刻对话">
+      <div class="conversation" id="conversation" tabindex="0" role="region" aria-label="聊天内容">
+        <div class="welcome" id="welcome">
+          <h2>我们从一个案例开始！</h2>
+          <p>你可以带一个网页、一个日常设计，或一个还没弄懂的概念来。我们一起看看，课上的原理怎么用。</p>
+          <div class="prompts" aria-label="试着从这里开始">
+            <button type="button" class="prompt prompt-feature" data-prompt="用选择性注意帮我分析一个网页。我想让访客打开后知道先看哪儿、下一步点哪儿。你会怎么带我分析？">
+              <span class="prompt-text"><strong>看看网页怎么引导注意</strong><span>用选择性注意分析首屏布局</span></span>
+              <span class="arrow" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="prompt prompt-secondary" data-prompt="什么是选择性注意？请用一个生活中的例子解释。">
+              <span class="prompt-text"><strong>问个概念</strong><span>什么是选择性注意？</span></span>
+              <span class="arrow" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="prompt prompt-secondary" data-prompt="我想做一道工程心理学案例分析题。可以先陪我拆题，等我试着写出自己的思路再给反馈吗？">
+              <span class="prompt-text"><strong>一起拆题</strong><span>先理思路，卡住时要个提示</span></span>
+              <span class="arrow" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <div id="log" class="messages" role="log" aria-label="对话记录"></div>
+      </div>
+
+      <form class="composer" id="f">
+        <div id="config-note" class="config-note" role="status" hidden>请在 config.js 里填入课程项目码，再发送问题。</div>
+        <div class="composer-head">
+          <label for="q">你的问题</label>
+          <div class="composer-actions">
+            <button type="button" id="resume-card" class="text-button" hidden>继续学习</button>
+            <button type="button" id="browse-cards" class="text-button">知识卡与课件</button>
+          </div>
+        </div>
+        <div class="compose-row">
+          <textarea id="q" rows="2" placeholder="写下你想一起弄明白的问题…" aria-describedby="privacy-note"></textarea>
+          <button id="send" type="submit" class="send">发送</button>
+        </div>
+        <div class="composer-notes">
+          <p id="privacy-note">对话会记录在课程服务器，请勿输入姓名、学号等个人信息。AI 回答请对照课件核实。</p>
+          <p class="keyboard-note">Enter 发送 · Shift + Enter 换行</p>
+        </div>
+      </form>
+    </section>
+
+    <div class="poster-rail poster-rail-mushrooms" aria-hidden="true">
+      <span class="poster-sticker poster-ghost poster-ghost-waffle"></span>
+      <span class="poster-sticker poster-mushroom-art"></span>
+      <span class="poster-sticker poster-drive"></span>
+      <span class="poster-sticker poster-spark"></span>
+    </div>
+  </main>
+
+  <dialog id="cards-dialog" class="cards-dialog" aria-labelledby="cards-title">
+    <div class="cards-dialog-header">
+      <div>
+        <h2 id="cards-title">知识卡与课件</h2>
+        <p id="learning-summary" class="learning-summary" aria-live="polite"></p>
+        <p id="learning-storage" class="learning-summary" role="status" hidden>此浏览器暂时无法保存学习进度，本次浏览仍可使用。</p>
+      </div>
+      <form method="dialog"><button class="quiet-button" autofocus>关闭</button></form>
+    </div>
+    <nav class="course-pdf-library" aria-labelledby="course-pdfs-title">
+      <h3 id="course-pdfs-title">课件原文</h3>
+      <div id="course-pdfs" class="course-citation"></div>
+    </nav>
+    <div id="cards-list" class="cards-list"></div>
+  </dialog>
+
+  <dialog id="feedback-dialog" class="feedback-dialog" aria-labelledby="feedback-title">
+    <form id="feedback-form" class="feedback-form" method="dialog">
+      <div class="feedback-header">
+        <div>
+          <h2 id="feedback-title">完成体验后 · 填写反馈</h2>
+          <p class="feedback-subtitle" id="feedback-progress" aria-live="polite">你的反馈会匿名汇总，帮助改进小刻。</p>
+        </div>
+        <button type="button" class="quiet-button" id="feedback-close" aria-label="关闭反馈">关闭</button>
+      </div>
+
+      <div class="feedback-scroll">
+        <section class="feedback-section" aria-labelledby="sus-title">
+          <h3 id="sus-title">系统可用性（SUS）</h3>
+          <p class="feedback-hint">下面 10 句话描述你对「小刻的观察手册」的整体感受。请选一个最接近你感受的选项，没有对错。</p>
+          <fieldset class="sus-list" id="sus-list"></fieldset>
+        </section>
+
+        <section class="feedback-section" aria-labelledby="trust-title">
+          <h3 id="trust-title">信任评分</h3>
+          <p class="feedback-hint">总体来说，我有多信任小刻给出的回答？</p>
+          <div class="trust-control">
+            <input type="range" id="trust-slider" min="0" max="10" step="1" value="8" aria-describedby="trust-value">
+            <output id="trust-value" for="trust-slider" class="trust-value">8 / 10</output>
+          </div>
+          <div class="trust-labels" aria-hidden="true">
+            <span>完全不信任</span>
+            <span>完全信任</span>
+          </div>
+        </section>
+
+        <section class="feedback-section" aria-labelledby="summary-title">
+          <h3 id="summary-title">总结与问题</h3>
+          <p class="feedback-hint">哪里好用、哪里卡住、还希望小刻会什么？都可以写在这里。</p>
+          <textarea id="feedback-summary" class="feedback-summary" rows="4" placeholder="例如：概念讲得清楚，但分析网页时追问有点多…"></textarea>
+        </section>
+      </div>
+
+      <div class="feedback-footer">
+        <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+        <div class="feedback-actions">
+          <button type="button" class="quiet-button" id="feedback-export">导出反馈文件</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <aside class="pet-runway" id="pet-runway" aria-label="桌宠小刻">
+    <span class="mushroom mushroom-tall" aria-hidden="true"></span>
+    <span class="mushroom mushroom-small" aria-hidden="true"></span>
+    <span class="mushroom mushroom-far" aria-hidden="true"></span>
+    <button type="button" class="ceobe-pet" id="ceobe-pet" aria-label="让小刻跳一下" title="点小刻跳一下">
+      <span class="pet-actor">
+        <span class="pet-facing">
+          <!-- 刻俄柏待机素材来源：https://arknights.wiki.gg/wiki/Ceobe/Gallery -->
+          <video id="ceobe-animation" src="assets/ceobe-idle.webm" poster="assets/ceobe-poster.png"
+                 preload="metadata" width="1024" height="576" loop muted playsinline aria-hidden="true"></video>
+          <!-- 基建 Move 动作来源：https://prts.wiki/w/Ceobe#干员模型 -->
+          <video id="ceobe-walk" src="assets/ceobe-base-walk.webm" preload="auto" width="384" height="432"
+                 loop muted playsinline aria-hidden="true"></video>
+        </span>
+      </span>
+    </button>
+  </aside>
+
+  <script src="config.js"></script>
+  <script src="knowledge.js"></script>
+  <script src="skill-w05.js"></script>
+  <script src="agent.js"></script>
+  <script src="chat.js"></script>
+  <script src="citations.js"></script>
+  <script src="learning.js"></script>
+  <script src="feedback.js"></script>
+  <script src="dialogue.js"></script>
+  <script src="pet.js"></script>
+</body>
+</html>

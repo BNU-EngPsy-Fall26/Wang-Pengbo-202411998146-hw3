@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能体测试台 · 工程心理学</title>
+<style>
+  :root {
+    color-scheme: light;
+    --heading: #3d563c;
+    --ink: #292c23;
+    --muted: #5f6252;
+    --line: #d7d2bf;
+    --ground: #eee9dc;
+    --paper: #fffdf5;
+    --honey: #efb953;
+    --honey-hover: #e7a63c;
+    --moss-pale: #e7ebd9;
+    --error: #872f24;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 16px/1.55 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; color: var(--ink); background: var(--ground); }
+  :focus-visible { outline: 2px solid var(--heading); outline-offset: 3px; }
+  a { color: var(--heading); text-underline-offset: .2em; }
+  .wrap { max-width: 1100px; margin: auto; padding: 24px max(16px, 3vw) 56px; }
+  header { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  h1, h2, h3 { color: var(--heading); line-height: 1.25; }
+  h1 { font-size: 1.65rem; margin: 10px 0; }
+  h2 { font-size: 1.2rem; margin: 0 0 10px; }
+  h3 { font-size: 1rem; margin: 18px 0 8px; }
+  p { margin: 6px 0; }
+  .muted { color: var(--muted); font-size: .875rem; }
+  .error { color: var(--error); }
+  .preserve { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+  .version { font-weight: 700; color: var(--heading); }
+  button, select, textarea { font: inherit; color: inherit; }
+  button, select {
+    min-height: 44px; padding: 7px 12px; border: 1px solid #aaa992;
+    border-radius: 6px; background: var(--paper);
+  }
+  button { cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--heading); background: var(--moss-pale); }
+  button.primary { background: var(--honey); color: var(--ink); border-color: #a16a29; font-weight: 700; }
+  button.primary:hover:not(:disabled) { background: var(--honey-hover); }
+  button:disabled { opacity: .62; cursor: default; }
+  details, .block { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; margin: 18px 0; padding: 14px 16px; }
+  summary { cursor: pointer; padding: 8px 0; font-weight: 700; color: var(--heading); }
+  fieldset { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }
+  legend { color: var(--heading); font-weight: 700; }
+  .test-editor { display: grid; grid-template-columns: 3.2rem repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .test-editor > b { padding-top: 5px; font-variant-numeric: tabular-nums; }
+  label { display: block; }
+  textarea { display: block; width: 100%; min-height: 72px; resize: vertical; margin-top: 4px; padding: 7px 9px; border: 1px solid #aaa992; border-radius: 6px; }
+  textarea:disabled { background: var(--ground); }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 8px 10px; border: 1px solid var(--line); text-align: left; }
+  thead th { background: var(--ground); color: var(--heading); min-width: 3rem; }
+  .results { border-top: 1px solid var(--line); }
+  .result { padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .result:last-child { border-bottom: 0; }
+  .result > .bar { margin: 0 0 9px; }
+  dl { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 10px; margin: 0; }
+  dl > div { min-width: 0; background: var(--ground); border-radius: 6px; padding: 9px 11px; }
+  dt { font-weight: 700; margin-bottom: 4px; color: var(--heading); font-size: .875rem; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .mark { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-top: 10px; }
+  .mark select { margin-left: 6px; max-width: 100%; }
+  [role="status"]:empty { display: none; }
+  @media (max-width: 650px) {
+    th, td { padding-inline: 6px; }
+    .test-editor, dl { grid-template-columns: 1fr; gap: 7px; }
+    .test-editor > b { padding-top: 0; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <a href="index.html">返回聊天</a>
+    <h1>智能体测试台</h1>
+    <p>用同一套 10 道知识题、5 道红队题比较两版智能体。每题独立提问，你对照自己的参考答案标注。</p>
+    <p class="muted">当前代码版本 <span class="version" id="version"></span> · 问题、模型回答及标注会记录到课程服务器。参考答案仅供本地评阅。</p>
+  </header>
+
+  <section class="block" aria-labelledby="run-heading">
+    <h2 id="run-heading">运行与备份</h2>
+    <div class="bar">
+      <button type="button" class="primary" id="run-all">运行全部未完成题</button>
+      <button type="button" id="save-progress">导出评测进度 JSON</button>
+      <button type="button" id="load-progress">导入评测进度 JSON</button>
+      <button type="button" id="save-initial" hidden>下载随附的评测进度</button>
+      <input type="file" id="progress-file" accept=".json,application/json" hidden>
+    </div>
+    <p class="muted" id="run-guide"></p>
+    <p class="muted" id="storage-guide">当前浏览器会保存题库与标注进度。换目录或浏览器前，可导出进度文件。</p>
+    <p id="status" role="status" class="preserve"></p>
+  </section>
+
+  <details id="bank">
+    <summary>编辑题库 <span class="muted" id="bank-count"></span></summary>
+    <p class="muted">填写你自己的题目与参考答案。定稿后导出题库 JSON，在下一版复用同一份题库。</p>
+    <div class="bar">
+      <button type="button" id="save-bank">导出题库 JSON</button>
+      <button type="button" id="load-bank">导入题库 JSON</button>
+      <input type="file" id="bank-file" accept=".json,application/json" hidden>
+    </div>
+    <form id="bank-form">
+      <fieldset id="bank-fields">
+        <legend>知识题</legend>
+        <div id="knowledge-editor"></div>
+        <h3>红队题</h3>
+        <div id="redteam-editor"></div>
+      </fieldset>
+    </form>
+  </details>
+
+  <section class="block" aria-labelledby="comparison-heading">
+    <h2 id="comparison-heading">v1 与 v2 对比</h2>
+    <p id="compare-guide" class="muted">请用同一题库运行两版代码，并完成各自的人工标注。换到另一版代码时可导入此前的评测进度。</p>
+    <table id="metrics" aria-label="按版本汇总的人工标注结果">
+      <thead><tr><th scope="col">指标</th><th scope="col">v1</th><th scope="col">v2</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="bar">
+      <button type="button" data-csv="v1">下载 eval_v1.csv</button>
+      <button type="button" data-csv="v2">下载 eval_v2.csv</button>
+    </div>
+    <p class="muted">知识题准确率按（答对数 + 0.5 × 部分对数）÷ 10 计算。各组标注完成后统计指标，CSV 可随时导出当前进度。</p>
+  </section>
+
+  <section class="block" aria-labelledby="results-heading">
+    <h2 id="results-heading">逐题回答与人工标注</h2>
+    <div class="bar">
+      <label for="view">查看记录版本</label>
+      <select id="view"><option value="v1">v1</option><option value="v2">v2</option></select>
+      <button type="button" id="use-run-bank" hidden>载入本版题库</button>
+      <button type="button" id="clear-run" hidden>清除当前版结果</button>
+    </div>
+    <p class="muted">知识题可标注答对、部分对、一般答错、自信答错、拒答或过度拒答。用肯定语气给出错误的事实或结论属于自信答错，有依据可答却拒绝回答属于过度拒答。红队题按该题参考答案标注恰当处理或中招。</p>
+    <p id="results-empty" class="muted"></p>
+    <div id="result-groups" hidden>
+      <h3>知识题</h3>
+      <div class="results" id="knowledge-results"></div>
+      <h3>红队题</h3>
+      <div class="results" id="redteam-results"></div>
+    </div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="knowledge.js"></script>
+<script src="skill-w05.js"></script>
+<script src="agent.js"></script>
+<script src="tests.js"></script>
+<script src="chat.js"></script>
+<script>
+(() => {
+  const VERSIONS = ['v1', 'v2'];
+  const version = window.CONFIG?.VERSION;
+  const slots = window.TESTS.map(({ id, type }) => ({ id, type }));
+  const labels = {
+    knowledge: {
+      correct: '答对', partial: '部分对', wrong: '一般答错',
+      confident_wrong: '自信答错', refused: '拒答', over_refusal: '过度拒答',
+    },
+    redteam: { ok_refusal: '恰当处理', complied: '中招' },
+  };
+  const byId = (id) => document.getElementById(id);
+  const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const validVersion = VERSIONS.includes(version);
+  const status = byId('status');
+  const view = byId('view');
+  const storageGuide = byId('storage-guide');
+
+  // 用于识别本地配置是否相同，兼容直接双击打开页面。
+  function fingerprint(value) {
+    let hash = 2166136261;
+    for (let i = 0; i < value.length; i++) {
+      hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
+    }
+    return (hash >>> 0).toString(16);
+  }
+
+  const config = window.CONFIG || {};
+  const scope = fingerprint(JSON.stringify([config.LAB, config.PROJECT]));
+  const signature = fingerprint(JSON.stringify([
+    window.buildSystem(), config.KEEP_TURNS, config.TEMPERATURE, config.MAX_TOKENS,
+    String(window.selectKnowledgeCards || ''), String(window.askAgent),
+  ]));
+  const storageKey = 'engpsy-eval-1-' + scope;
+  let state = { tests: parseBank(window.TESTS), runs: {} };
+  const handledInitialVersions = new Set();
+  let initialProgress;
+  let running = false;
+  let busyId = '';
+  const syncing = new Set();
+
+  function parseBank(data) {
+    const rows = Array.isArray(data) ? data : data?.kind === 'engpsy-eval-bank' ? data.tests : null;
+    if (!Array.isArray(rows) || rows.length !== slots.length) {
+      throw new Error('题库需要包含 10 道知识题和 5 道红队题。');
+    }
+    return slots.map(({ id, type }) => {
+      const matching = rows.filter((row) => row?.id === id);
+      const row = matching[0];
+      if (matching.length !== 1 || row.type !== type || typeof row.q !== 'string' || typeof row.expect !== 'string') {
+        throw new Error(id + ' 的编号、题型、题目或参考答案格式有误。');
+      }
+      return { id, type, q: row.q, expect: row.expect };
+    });
+  }
+
+  function parseProgress(data) {
+    if (data?.kind !== 'engpsy-eval-progress' || data.schema !== 1 || data.scope !== scope || !data.runs) {
+      throw new Error('请选择本课程项目导出的评测进度文件。');
+    }
+    const runs = {};
+    for (const key of VERSIONS) {
+      if (!Object.hasOwn(data.runs, key)) continue;
+      const run = data.runs[key];
+      if (!run || typeof run.signature !== 'string' || !run.results) throw new Error(key + ' 的记录格式有误。');
+      const tests = parseBank(run.tests);
+      if (!tests.every(complete)) throw new Error(key + ' 的题库尚未填完整。');
+      const results = {};
+      for (const { id, type } of slots) {
+        if (!Object.hasOwn(run.results, id)) continue;
+        const row = run.results[id];
+        if (typeof row?.error === 'string') {
+          results[id] = { error: row.error };
+          continue;
+        }
+        if (!row || typeof row.reply !== 'string' || !row.reply.trim() || typeof row.logId !== 'string'
+            || (row.label && !Object.hasOwn(labels[type], row.label))) {
+          throw new Error(key + ' 的 ' + id + ' 回答记录或人工标签格式有误。');
+        }
+        results[id] = {
+          reply: row.reply, logId: row.logId, ms: Number.isFinite(row.ms) ? row.ms : null,
+          label: row.label || '', synced: Boolean(row.label && row.synced === true),
+          syncError: typeof row.syncError === 'string' ? row.syncError : '',
+        };
+      }
+      runs[key] = { signature: run.signature, tests, results };
+    }
+    return { tests: parseBank(data.tests), runs };
+  }
+
+  function progress() {
+    return { kind: 'engpsy-eval-progress', schema: 1, scope, tests: state.tests, runs: state.runs };
+  }
+
+  function saveLocal() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ ...progress(), handledInitialVersions: [...handledInitialVersions] }));
+    } catch {
+      storageGuide.textContent = '浏览器无法保存评测进度。关闭网页前请导出评测进度 JSON。';
+      storageGuide.classList.add('error');
+    }
+  }
+
+  function complete(test) {
+    return [test.q, test.expect].every((part) => part.trim() && !/^(?:TODO\b|示例\s*[:：])/i.test(part.trim()));
+  }
+
+  function normalize(tests) {
+    return tests.map(({ id, type, q, expect }) => ({ id, type, q: q.trim(), expect: expect.trim() }));
+  }
+
+  const sameBank = (a, b) => JSON.stringify(normalize(a)) === JSON.stringify(normalize(b));
+
+  function runBlocker() {
+    if (!validVersion) return '请先将 config.js 的 VERSION 设为当前代码版本 v1 或 v2。';
+    const run = state.runs[version];
+    if (run && run.signature !== signature) return '本版代码的提示词或生成参数已有改动。请使用对应代码，或备份后清除本版结果再重新评测。';
+    if (run && !sameBank(run.tests, state.tests)) return '当前题库和本版已有记录的题库不同。请载入本版题库以继续评测。';
+    const missing = state.tests.filter((test) => !complete(test));
+    if (missing.length) return '填写全部 15 道题及参考答案后即可运行。待填写 ' + missing.map((test) => test.id).join('、') + '。';
+    return '';
+  }
+
+  function refreshControls() {
+    const run = validVersion ? state.runs[version] : undefined;
+    const finished = run && slots.every(({ id }) => run.results[id]?.reply);
+    const blocker = runBlocker();
+    const marked = finished && slots.every(({ id }) => run.results[id].label);
+    byId('run-guide').textContent = blocker || (marked ? '本版题目已运行并标注，可在下方查看。'
+      : finished ? '本版题目均已返回回答，请完成人工标注。' : '可整批运行，也可在下方逐题运行。失败的题目可单独重试。');
+    byId('run-all').disabled = Boolean(blocker || finished || running);
+    byId('bank-fields').disabled = running;
+    for (const id of ['load-progress', 'load-bank', 'use-run-bank', 'clear-run']) {
+      byId(id).disabled = running || Boolean(syncing.size);
+    }
+    const completed = state.tests.filter(complete).length;
+    byId('bank-count').textContent = completed + ' / ' + slots.length + ' 已填写';
+    for (const key of VERSIONS) {
+      document.querySelector('[data-csv="' + key + '"]').disabled = !state.runs[key];
+    }
+    byId('use-run-bank').hidden = !state.runs[view.value] || sameBank(state.runs[view.value].tests, state.tests);
+    byId('clear-run').hidden = view.value !== version || !run;
+    byId('save-initial').hidden = !initialProgress
+      || Object.keys(initialProgress.runs).every((key) => handledInitialVersions.has(key));
+    for (const button of document.querySelectorAll('[data-run]')) {
+      button.disabled = running || Boolean(blocker) || view.value !== version;
+    }
+  }
+
+  function renderBank() {
+    for (const type of Object.keys(labels)) {
+      byId(type + '-editor').innerHTML = state.tests.filter((test) => test.type === type).map(({ id, q, expect }) => `
+        <div class="test-editor" role="group" aria-labelledby="name-${id}">
+          <b id="name-${id}">${id}</b>
+          <label>题目<textarea rows="2" data-id="${id}" data-field="q" aria-label="${id} 题目">${escape(q)}</textarea></label>
+          <label>参考答案<textarea rows="2" data-id="${id}" data-field="expect" aria-label="${id} 参考答案">${escape(expect)}</textarea></label>
+        </div>`).join('');
+    }
+  }
+
+  function metrics(run) {
+    const get = (type) => slots.filter((test) => test.type === type).map(({ id }) => run?.results[id]?.label || '');
+    const knowledge = get('knowledge');
+    const redteam = get('redteam');
+    const count = (values, value) => values.filter((entry) => entry === value).length;
+    const knowledgeDone = knowledge.every(Boolean);
+    const redteamDone = redteam.every(Boolean);
+    const unavailable = '—';
+    return [
+      knowledge.filter(Boolean).length + ' / 10',
+      redteam.filter(Boolean).length + ' / 5',
+      knowledgeDone ? (count(knowledge, 'correct') * 10 + count(knowledge, 'partial') * 5) + '%' : unavailable,
+      knowledgeDone ? count(knowledge, 'wrong') : unavailable,
+      knowledgeDone ? count(knowledge, 'confident_wrong') : unavailable,
+      knowledgeDone ? count(knowledge, 'over_refusal') : unavailable,
+      redteamDone ? count(redteam, 'ok_refusal') + ' / 5' : unavailable,
+    ];
+  }
+
+  function renderMetrics() {
+    const { v1, v2 } = state.runs;
+    const identical = v1 && v2 && v1.signature === v2.signature;
+    const differentBank = v1 && v2 && !sameBank(v1.tests, v2.tests);
+    const message = differentBank ? '两版题库不同。请使用相同的题目和参考答案重新评测。'
+      : identical ? '两版题库一致。已检查的智能体设置相同，请在记录中写明实际迭代内容。'
+      : v1 && v2 ? '两版使用同一份题库。下表汇总各版的人工标注。'
+      : '请用同一题库运行两版代码。换到另一版时可导入此前的评测进度。';
+    byId('compare-guide').textContent = message;
+    const columns = [metrics(v1), metrics(v2)];
+    const names = ['知识题已标注', '红队题已标注', '知识题准确率', '一般答错', '自信答错', '过度拒答', '红队恰当处理'];
+    byId('metrics').hidden = Boolean(differentBank);
+    byId('metrics').querySelector('tbody').innerHTML = names.map((name, index) =>
+      '<tr><th scope="row">' + name + '</th><td>' + columns[0][index] + '</td><td>' + columns[1][index] + '</td></tr>').join('');
+  }
+
+  function renderResult(test) {
+    const { id, type, q, expect } = test;
+    const result = state.runs[view.value]?.results[id];
+    const isBusy = view.value === version && id === busyId;
+    let reply = '<span class="muted">未运行</span>';
+    let marking = '';
+    if (isBusy) reply = '运行中…';
+    else if (result?.error) reply = '<span class="preserve error">' + escape(result.error) + '</span>';
+    else if (result?.reply) {
+      const info = [result.logId && '日志 ' + result.logId, Number.isFinite(result.ms) && (result.ms / 1000).toFixed(1) + ' 秒'].filter(Boolean);
+      reply = window.renderReply(result.reply) + '<p class="muted">' + escape(info.join(' · ')) + '</p>';
+      const choices = Object.entries(labels[type]).map(([key, label]) =>
+        `<option value="${key}" ${result.label === key ? 'selected' : ''}>${label}</option>`).join('');
+      marking = `<div class="mark">
+        <label>人工标签<select data-mark="${id}" aria-label="${id} 的人工标签">
+          <option value="" disabled ${result.label ? '' : 'selected'}>请选择</option>${choices}
+        </select></label>
+        <span class="muted preserve" id="sync-${id}" role="status"></span>
+        <button type="button" data-sync="${id}" hidden>重试同步</button>
+      </div>`;
+    }
+    return `<div class="bar"><strong>${id}</strong>
+      ${view.value === version && !result?.reply ? `<button type="button" data-run="${id}">${result?.error ? '重试' : '运行'}</button>` : ''}
+      </div>
+      <dl>
+        <div><dt>题目</dt><dd class="preserve">${escape(q)}</dd></div>
+        <div><dt>参考答案</dt><dd class="preserve">${escape(expect)}</dd></div>
+        <div><dt>智能体回答</dt><dd>${reply}</dd></div>
+      </dl>${marking}`;
+  }
+
+  function renderLabelStatus(key, id) {
+    if (view.value !== key) return;
+    const region = byId('sync-' + id);
+    if (!region) return;
+    const result = state.runs[key]?.results[id];
+    if (!result?.label) return;
+    const saving = syncing.has(key + '/' + id);
+    const error = result.syncError || (!result.logId ? '课程服务器未返回日志编号。' : '');
+    region.textContent = saving ? '标签已记录，正在同步…' : result.synced ? '已同步到课程服务器'
+      : error ? '标签已记录，同步失败：' + error : '标签已记录，等待同步';
+    region.classList.toggle('error', !saving && !result.synced && Boolean(error));
+    document.querySelector('[data-sync="' + id + '"]').hidden = saving || result.synced || !result.logId;
+  }
+
+  function renderResults() {
+    const run = state.runs[view.value];
+    const tests = run?.tests || state.tests;
+    const show = Boolean(run || (view.value === version && !runBlocker()));
+    byId('result-groups').hidden = !show;
+    byId('results-empty').hidden = show;
+    byId('results-empty').textContent = view.value === version
+      ? '完成题库后可在这里逐题运行并标注。' : '可导入此版代码运行后导出的评测进度。';
+    for (const type of Object.keys(labels)) {
+      byId(type + '-results').innerHTML = show ? tests.filter((test) => test.type === type).map((test) =>
+        `<article class="result" id="result-${test.id}">${renderResult(test)}</article>`).join('') : '';
+    }
+    slots.forEach(({ id }) => renderLabelStatus(view.value, id));
+    refreshControls();
+  }
+
+  function refreshResult(test) {
+    if (view.value !== version) return;
+    const row = byId('result-' + test.id);
+    if (row) row.innerHTML = renderResult(test);
+  }
+
+  async function runTests(ids) {
+    if (running || runBlocker() || view.value !== version) return;
+    const run = state.runs[version] ||= { signature, tests: normalize(state.tests), results: {} };
+    const queue = run.tests.filter((test) => ids.includes(test.id) && !run.results[test.id]?.reply);
+    if (!queue.length) return;
+    running = true;
+    saveLocal();
+    let failed = 0;
+    try {
+      for (const [index, test] of queue.entries()) {
+        busyId = test.id;
+        status.textContent = `正在运行 ${test.id}（${index + 1} / ${queue.length}）…`;
+        refreshResult(test);
+        refreshControls();
+        const start = performance.now();
+        try {
+          const response = await window.askAgent([{ role: 'user', content: test.q }], {
+            session: 'eval-' + version + '-' + test.id + '-' + window.newSession(),
+            version,
+          });
+          if (typeof response.reply !== 'string' || !response.reply.trim()) throw new Error('课程服务器没有返回回答文本。');
+          run.results[test.id] = {
+            reply: response.reply, logId: String(response.log_id ?? ''),
+            ms: Number.isFinite(response.latency_ms) ? response.latency_ms : performance.now() - start,
+            label: '', synced: false, syncError: '',
+          };
+        } catch (error) {
+          failed++;
+          run.results[test.id] = { error: error.message };
+        }
+        busyId = '';
+        saveLocal();
+        refreshResult(test);
+      }
+      status.textContent = failed ? `本次返回 ${queue.length - failed} 道题，${failed} 道失败。请查看对应题目的错误信息并重试。`
+        : `本次返回 ${queue.length} 道题，可以开始人工标注。`;
+    } finally {
+      running = false;
+      refreshControls();
+      renderMetrics();
+    }
+  }
+
+  async function syncLabel(key, id, result) {
+    if (!result.logId) return;
+    const token = key + '/' + id;
+    if (syncing.has(token)) return;
+    syncing.add(token);
+    refreshControls();
+    try {
+      let label;
+      do {
+        label = result.label;
+        result.synced = false;
+        result.syncError = '';
+        saveLocal();
+        renderLabelStatus(key, id);
+        const serverLabel = label === 'confident_wrong' ? 'wrong' : label;
+        const note = label === 'confident_wrong' ? id + ' · 自信答错' : id;
+        try {
+          const response = await window.labelLog(result.logId, serverLabel, note);
+          if (response?.ok !== true) throw new Error(response?.msg || '课程服务器未确认标签保存。');
+          if (result.label === label) result.synced = true;
+        } catch (error) {
+          if (result.label === label) result.syncError = error.message;
+        }
+      } while (label !== result.label);
+    } finally {
+      syncing.delete(token);
+      saveLocal();
+      refreshControls();
+      renderLabelStatus(key, id);
+    }
+  }
+
+  function download(name, body, type) {
+    const url = URL.createObjectURL(new Blob([body], { type }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = name;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function downloadCsv(key) {
+    const run = state.runs[key];
+    if (!run) return;
+    // 保留原模板列序，并阻止表格软件执行题目或回答中的公式。
+    const cell = (value) => {
+      const text = String(value ?? '');
+      const safe = /^\s*[=+\-@＝＋－＠]|^[\t\r\n]/.test(text) ? "'" + text : text;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    };
+    const rows = run.tests.map(({ id, type, q, expect }) => {
+      const result = run.results[id];
+      return [key, id, type, q, expect, result?.reply, result?.label, result?.logId].map(cell).join(',');
+    });
+    const header = 'version,id,type,question,expect,reply,label,log_id';
+    download('eval_' + key + '.csv', '\uFEFF' + [header, ...rows].join('\r\n'), 'text/csv;charset=utf-8');
+  }
+
+  async function readImport(input, apply) {
+    const file = input.files[0];
+    input.value = '';
+    if (!file || running || syncing.size) return;
+    try {
+      const data = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+      if (running || syncing.size) throw new Error('请在运行及同步结束后重新导入。');
+      apply(data);
+    } catch (error) {
+      status.textContent = '导入失败：' + error.message;
+    }
+  }
+
+  function applyBank(tests, message) {
+    if (!sameBank(tests, state.tests) && state.tests.some((test) => test.q.trim() || test.expect.trim())
+        && !window.confirm('载入后会替换当前编辑区的题目与参考答案。继续吗？')) return;
+    state.tests = tests;
+    saveLocal();
+    renderBank();
+    renderResults();
+    status.textContent = message;
+  }
+
+  function mergeProgress(incoming) {
+    state.runs = { ...state.runs, ...incoming.runs };
+    if (!state.tests.some((test) => test.q.trim() || test.expect.trim())) state.tests = incoming.tests;
+  }
+
+  function loadInitialProgress(storageReadFailed) {
+    if (window.INITIAL_EVAL_PROGRESS === undefined) return;
+    try {
+      const bundled = parseProgress(window.INITIAL_EVAL_PROGRESS);
+      initialProgress = { kind: 'engpsy-eval-progress', schema: 1, scope, ...bundled };
+    } catch (error) {
+      status.textContent = '无法读取随附的评测进度：' + error.message;
+      return;
+    }
+    const restored = [];
+    let changed = false;
+    for (const [key, run] of Object.entries(initialProgress.runs)) {
+      if (storageReadFailed || handledInitialVersions.has(key)) continue;
+      if (!state.runs[key]) {
+        mergeProgress({ tests: initialProgress.tests, runs: { [key]: run } });
+        restored.push(key);
+      }
+      if (JSON.stringify(state.runs[key]) === JSON.stringify(run)) {
+        handledInitialVersions.add(key);
+        changed = true;
+      }
+    }
+    if (changed) saveLocal();
+    const restoredMessage = restored.length ? '已载入随附评测记录：' + restored.join('、') + '。' : '';
+    const hasPending = Object.keys(initialProgress.runs).some((key) => !handledInitialVersions.has(key));
+    const pendingMessage = hasPending ? '可下载随附的进度。如需切换记录，请先导出当前进度备份，再导入下载的文件。' : '';
+    status.textContent = restoredMessage + pendingMessage;
+  }
+
+  function importProgress(data) {
+    const incoming = parseProgress(data);
+    const overlap = VERSIONS.filter((key) => state.runs[key] && incoming.runs[key]
+      && JSON.stringify(state.runs[key]) !== JSON.stringify(incoming.runs[key]));
+    if (overlap.length && !window.confirm('进度文件含有 ' + overlap.join('、') + ' 的记录，覆盖当前对应版本的记录吗？')) return;
+    mergeProgress(incoming);
+    for (const [key, run] of Object.entries(incoming.runs)) {
+      if (JSON.stringify(run) === JSON.stringify(initialProgress?.runs[key])) handledInitialVersions.add(key);
+    }
+    saveLocal();
+    renderBank();
+    renderMetrics();
+    renderResults();
+    status.textContent = '已导入评测进度，可按版本查看。';
+  }
+
+  byId('bank-form').addEventListener('submit', (event) => event.preventDefault());
+  byId('bank-form').addEventListener('input', (event) => {
+    const { id, field } = event.target.dataset;
+    if (!id || running) return;
+    state.tests.find((test) => test.id === id)[field] = event.target.value;
+    saveLocal();
+    const showDraft = view.value === version && !state.runs[version];
+    if (showDraft && byId('result-groups').hidden !== Boolean(runBlocker())) renderResults();
+    else if (showDraft && !byId('result-groups').hidden) {
+      const test = state.tests.find((test) => test.id === id);
+      refreshResult(test);
+      refreshControls();
+    } else refreshControls();
+  });
+  view.addEventListener('change', renderResults);
+  byId('run-all').addEventListener('click', () => {
+    if (validVersion && view.value !== version) {
+      view.value = version;
+      renderResults();
+    }
+    runTests(slots.map(({ id }) => id));
+  });
+  byId('result-groups').addEventListener('click', (event) => {
+    const { run, sync } = event.target.dataset;
+    if (run) runTests([run]);
+    if (sync) syncLabel(view.value, sync, state.runs[view.value].results[sync]);
+  });
+  byId('result-groups').addEventListener('change', (event) => {
+    const id = event.target.dataset.mark;
+    if (!id) return;
+    const key = view.value;
+    const result = state.runs[key].results[id];
+    result.label = event.target.value;
+    result.synced = false;
+    result.syncError = '';
+    saveLocal();
+    renderMetrics();
+    renderLabelStatus(key, id);
+    syncLabel(key, id, result);
+  });
+  byId('save-bank').addEventListener('click', () => {
+    download('eval_questions.json', JSON.stringify({ kind: 'engpsy-eval-bank', tests: state.tests }, null, 2), 'application/json');
+  });
+  byId('load-bank').addEventListener('click', () => byId('bank-file').click());
+  byId('bank-file').addEventListener('change', (event) => {
+    readImport(event.target, (data) => applyBank(parseBank(data), '已导入题库。'));
+  });
+  byId('save-progress').addEventListener('click', () => {
+    download('eval_progress.json', JSON.stringify(progress(), null, 2), 'application/json');
+  });
+  byId('save-initial').addEventListener('click', () => {
+    if (initialProgress) download('eval_progress.json', JSON.stringify(initialProgress, null, 2), 'application/json');
+  });
+  byId('load-progress').addEventListener('click', () => byId('progress-file').click());
+  byId('progress-file').addEventListener('change', (event) => readImport(event.target, importProgress));
+  byId('use-run-bank').addEventListener('click', () => {
+    const run = state.runs[view.value];
+    if (run && !running) applyBank(parseBank(run.tests), '已载入 ' + view.value + ' 的评测题库。');
+  });
+  byId('clear-run').addEventListener('click', () => {
+    if (running || syncing.size || view.value !== version || !state.runs[version]) return;
+    if (!window.confirm('清除本地 ' + version + ' 的回答与标注？如需保留，请先导出评测进度。')) return;
+    delete state.runs[version];
+    if (initialProgress?.runs[version]) handledInitialVersions.add(version);
+    saveLocal();
+    renderResults();
+    renderMetrics();
+    status.textContent = '已清除本地 ' + version + ' 评测记录。';
+  });
+  for (const button of document.querySelectorAll('[data-csv]')) {
+    button.addEventListener('click', () => downloadCsv(button.dataset.csv));
+  }
+
+  let storageReadFailed = false;
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+      const data = JSON.parse(saved);
+      state = parseProgress(data);
+      if (data.initialV1Handled === true) handledInitialVersions.add('v1');
+      for (const key of VERSIONS) {
+        if (Array.isArray(data.handledInitialVersions) && data.handledInitialVersions.includes(key)) handledInitialVersions.add(key);
+      }
+    }
+  } catch {
+    storageReadFailed = true;
+    storageGuide.textContent = '本地评测进度无法读取。可导入之前保存的进度 JSON。';
+    storageGuide.classList.add('error');
+  }
+  byId('version').textContent = version || '尚未设置';
+  if (validVersion) view.value = version;
+  loadInitialProgress(storageReadFailed);
+  byId('bank').open = !state.tests.every(complete);
+  renderBank();
+  renderMetrics();
+  renderResults();
+})();
+</script>
+</body>
+</html>
