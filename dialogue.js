@@ -1,3 +1,5 @@
+window.enableBeginnerReplies();
+
 const log = document.getElementById('log');
 const form = document.getElementById('f');
 const question = document.getElementById('q');

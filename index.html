@@ -60,6 +60,7 @@
         <div class="composer-head">
           <label for="q">你的问题</label>
           <div class="composer-actions">
+            <button type="button" id="guide-open" class="text-button" aria-haspopup="dialog">使用指引</button>
             <button type="button" id="resume-card" class="text-button" hidden>继续学习</button>
             <button type="button" id="browse-cards" class="text-button">知识卡与课件</button>
           </div>
@@ -82,6 +83,52 @@
       <span class="poster-sticker poster-spark"></span>
     </div>
   </main>
+
+  <dialog id="guide-dialog" class="cards-dialog guide-dialog" aria-labelledby="guide-title" aria-describedby="guide-intro">
+    <div class="guide-header">
+      <h2 id="guide-title">小刻带你上手</h2>
+      <form method="dialog">
+        <button type="submit" class="quiet-button" value="dismiss" autofocus>关闭</button>
+      </form>
+    </div>
+    <p id="guide-intro" class="guide-intro">第一次学工程心理学也可以直接问。</p>
+    <ul class="guide-list">
+      <li>
+        <h3>问问题</h3>
+        <p>可以问一个概念，也可以带个生活里的例子。</p>
+      </li>
+      <li>
+        <h3>查课件</h3>
+        <p>按周看知识卡，点击页码跳到课件原页。</p>
+      </li>
+      <li>
+        <h3>给反馈</h3>
+        <p>体验结束后，可以告诉小刻哪里好用、哪里卡住。</p>
+      </li>
+    </ul>
+    <form method="dialog" class="guide-footer">
+      <p>接下来会圈出 3 个位置，可以随时跳过。</p>
+      <button type="submit" class="send" value="start">开始提问</button>
+    </form>
+  </dialog>
+
+  <dialog id="tour-dialog" class="tour-dialog" aria-labelledby="tour-title" aria-describedby="tour-progress tour-text">
+    <div id="tour-highlight" class="tour-highlight" aria-hidden="true"></div>
+    <section id="tour-panel" class="tour-panel">
+      <div class="tour-header">
+        <p id="tour-progress" class="tour-progress"></p>
+        <button type="button" id="tour-skip" class="quiet-button">跳过指引</button>
+      </div>
+      <div class="tour-copy">
+        <h2 id="tour-title" tabindex="-1"></h2>
+        <p id="tour-text"></p>
+      </div>
+      <div class="tour-footer">
+        <button type="button" id="tour-prev" class="quiet-button" hidden>上一步</button>
+        <button type="button" id="tour-next" class="send">下一步</button>
+      </div>
+    </section>
+  </dialog>
 
   <dialog id="cards-dialog" class="cards-dialog" aria-labelledby="cards-title">
     <div class="cards-dialog-header">
@@ -172,6 +219,7 @@
   <script src="learning.js"></script>
   <script src="feedback.js"></script>
   <script src="dialogue.js"></script>
+  <script src="guide.js"></script>
   <script src="pet.js"></script>
 </body>
 </html>
