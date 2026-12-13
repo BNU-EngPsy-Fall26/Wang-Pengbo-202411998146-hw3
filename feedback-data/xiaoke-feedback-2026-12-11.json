@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "title": "小刻的观察手册 · 体验反馈",
+    "exportedAt": "2026-12-11T12:55:04.062Z",
+    "version": "1.0"
+  },
+  "sus": {
+    "answers": [
+      {
+        "item": 1,
+        "statement": "我愿意经常使用「小刻的观察手册」。",
+        "value": 1,
+        "label": "强烈反对"
+      },
+      {
+        "item": 2,
+        "statement": "我觉得它不必要地复杂。",
+        "value": 1,
+        "label": "强烈反对"
+      },
+      {
+        "item": 3,
+        "statement": "我觉得它很容易使用。",
+        "value": 5,
+        "label": "强烈同意"
+      },
+      {
+        "item": 4,
+        "statement": "我觉得我需要有人帮助才能使用它。",
+        "value": 5,
+        "label": "强烈同意"
+      },
+      {
+        "item": 5,
+        "statement": "我觉得它的各项功能整合得很好。",
+        "value": 5,
+        "label": "强烈同意"
+      },
+      {
+        "item": 6,
+        "statement": "我觉得它的不同功能之间有很多不一致。",
+        "value": 2,
+        "label": "反对"
+      },
+      {
+        "item": 7,
+        "statement": "我觉得大多数人都能很快学会使用它。",
+        "value": 3,
+        "label": "中立"
+      },
+      {
+        "item": 8,
+        "statement": "我觉得它用起来很麻烦。",
+        "value": 3,
+        "label": "中立"
+      },
+      {
+        "item": 9,
+        "statement": "在使用它时，我感到很有信心。",
+        "value": 4,
+        "label": "同意"
+      },
+      {
+        "item": 10,
+        "statement": "我需要先学很多东西，才能开始用它。",
+        "value": 3,
+        "label": "中立"
+      }
+    ],
+    "score": 60,
+    "grade": "C（一般）"
+  },
+  "trust": {
+    "score": 7,
+    "max": 10
+  },
+  "summary": ""
+}
